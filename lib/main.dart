@@ -1,18 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 
+import 'package:flutter/material.dart';
+
+// Starting point of the application.
 void main() {
   runApp(const MyApp());
 }
 
-// Data class for passing information
-class RegistrationData {
-  final String name;
-  final String email;
-
-  RegistrationData({required this.name, required this.email});
-}
-
-// Main application
+// Main application widget.
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -20,80 +14,66 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Week 15 Navigation and Forms',
-
-      initialRoute: '/',
-
-      routes: {
-        '/': (context) => const FormScreen(),
-
-        '/confirmation': (context) {
-          final data =
-              ModalRoute.of(context)!.settings.arguments as RegistrationData;
-
-          return ConfirmationScreen(data: data);
-        },
-      },
+      title: 'Student Registration',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: const RegistrationScreen(),
     );
   }
 }
 
-// Registration Form Screen
-class FormScreen extends StatefulWidget {
-  const FormScreen({super.key});
+// First screen: Student Registration Form.
+class RegistrationScreen extends StatefulWidget {
+  const RegistrationScreen({super.key});
 
   @override
-  State<FormScreen> createState() => _FormScreenState();
+  State<RegistrationScreen> createState() =>
+      _RegistrationScreenState();
 }
 
-class _FormScreenState extends State<FormScreen> {
-  final _formKey = GlobalKey<FormState>();
+class _RegistrationScreenState
+    extends State<RegistrationScreen> {
 
-  final TextEditingController _nameController = TextEditingController();
+  // Controllers collect the user's input.
+  final TextEditingController nameController =
+      TextEditingController();
 
-  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController courseController =
+      TextEditingController();
 
-  // Validate name and email
-  String? validateName(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Please enter your full name.';
-    }
-
-    return null;
-  }
-
-  String? validateEmail(String? value) {
-    if (value == null || value.trim().isEmpty) {
-      return 'Please enter your email address.';
-    }
-
-    final email = value.trim();
-
-    final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-
-    if (!emailPattern.hasMatch(email)) {
-      return 'Please enter a valid email address.';
-    }
-
-    return null;
-  }
-
-  // Submit the form
+  // Checks the input before submitting the form.
   void submitForm() {
-    if (_formKey.currentState!.validate()) {
-      final data = RegistrationData(
-        name: _nameController.text.trim(),
-        email: _emailController.text.trim(),
-      );
+    String name = nameController.text.trim();
+    String course = courseController.text.trim();
 
-      Navigator.pushNamed(context, '/confirmation', arguments: data);
+    // Display an error if any required field is empty.
+    if (name.isEmpty || course.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please complete all fields.'),
+        ),
+      );
+      return;
     }
+
+    // Navigate to the second screen and pass the information.
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => InformationScreen(
+          studentName: name,
+          studentCourse: course,
+        ),
+      ),
+    );
   }
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
+    // Release controllers when the screen is removed.
+    nameController.dispose();
+    courseController.dispose();
     super.dispose();
   }
 
@@ -101,190 +81,107 @@ class _FormScreenState extends State<FormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Registration Form'),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
-        centerTitle: true,
+        title: const Text('Student Registration'),
       ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
 
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-
-          child: Form(
-            key: _formKey,
-
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Icon(
-                  Icons.app_registration,
-                  size: 80,
-                  color: Colors.blue,
-                ),
-
-                const SizedBox(height: 20),
-
-                const Text(
-                  'User Registration',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-                ),
-
-                const SizedBox(height: 10),
-
-                const Text(
-                  'Please enter your information below.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 15),
-                ),
-
-                const SizedBox(height: 30),
-
-                // Full Name
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Full Name',
-                    hintText: 'Enter your full name',
-                    prefixIcon: Icon(Icons.person),
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: validateName,
-                ),
-
-                const SizedBox(height: 20),
-
-                // Email Address
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email Address',
-                    hintText: 'Enter your email address',
-                    prefixIcon: Icon(Icons.email),
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: validateEmail,
-                ),
-
-                const SizedBox(height: 30),
-
-                // Submit Button
-                ElevatedButton(
-                  onPressed: submitForm,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: const Text('Submit', style: TextStyle(fontSize: 17)),
-                ),
-              ],
+            // Application heading.
+            const Text(
+              'Registration Form',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
+
+            const SizedBox(height: 20),
+
+            // Student Name input field.
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(
+                labelText: 'Student Name',
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            // Course input field.
+            TextField(
+              controller: courseController,
+              decoration: const InputDecoration(
+                labelText: 'Course',
+                border: OutlineInputBorder(),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // Submit button calls the validation function.
+            ElevatedButton(
+              onPressed: submitForm,
+              child: const Text('Submit'),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-// Confirmation Screen
-class ConfirmationScreen extends StatelessWidget {
-  final RegistrationData data;
+// Second screen: Displays the submitted information.
+class InformationScreen extends StatelessWidget {
+  final String studentName;
+  final String studentCourse;
 
-  const ConfirmationScreen({super.key, required this.data});
+  // Receives the information from the first screen.
+  const InformationScreen({
+    super.key,
+    required this.studentName,
+    required this.studentCourse,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Confirmation'),
-        backgroundColor: Colors.green,
-        foregroundColor: Colors.white,
-        centerTitle: true,
+        title: const Text('Submitted Information'),
       ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
 
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
+            // Displays the submitted student name.
+            Text(
+              'Student Name: $studentName',
+              style: const TextStyle(fontSize: 18),
+            ),
 
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.check_circle, color: Colors.green, size: 90),
+            const SizedBox(height: 15),
 
-              const SizedBox(height: 20),
+            // Displays the submitted course.
+            Text(
+              'Course: $studentCourse',
+              style: const TextStyle(fontSize: 18),
+            ),
 
-              const Text(
-                'Registration Successful!',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-              ),
+            const SizedBox(height: 25),
 
-              const SizedBox(height: 15),
-
-              const Text(
-                'Your information has been submitted successfully.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 16),
-              ),
-
-              const SizedBox(height: 30),
-
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Submitted Information',
-                        style: TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      Text(
-                        'Full Name: ${data.name}',
-                        style: const TextStyle(fontSize: 16),
-                      ),
-
-                      const SizedBox(height: 15),
-
-                      Text(
-                        'Email Address: ${data.email}',
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 30),
-
-              // Back Button
-              ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                icon: const Icon(Icons.arrow_back),
-                label: const Text('Back to Form'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blue,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 25,
-                    vertical: 15,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            // Returns to the previous screen.
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text('Back'),
+            ),
+          ],
         ),
       ),
     );
